@@ -14,7 +14,9 @@ import { PartySizeStepper } from "./PartySizeStepper";
 import { personDisplayName, STATUS_LABELS, type PersonMatch, type RsvpStatus } from "@/lib/rsvp-types";
 import type { ClaimPerson } from "@/lib/claim-types";
 import { readRsvpSource } from "@/lib/rsvp-src";
-import { useEditionEyebrow } from "@/lib/useEdition";
+import { useEditionContext, useEditionEyebrow } from "@/lib/useEdition";
+import { resolveSeason } from "@/lib/edition-format";
+import { claimStepAfterFacts } from "@/lib/claim-flow";
 import { SlashEyebrow } from "@/components/board/SlashEyebrow";
 import { ClaimStamp } from "./ClaimStamp";
 import { EventSubPrompts } from "./EventSubPrompts";
@@ -93,7 +95,12 @@ export function ClaimDialog({
   onClose: () => void;
   onClaimed: (personId: string | null) => void;
 }) {
-  const eyebrow = useEditionEyebrow();
+  const editionEyebrow = useEditionEyebrow();
+  const { data: editionContext } = useEditionContext();
+  const nextClaimStep = claimStepAfterFacts(
+    editionContext ? resolveSeason(editionContext.current, editionContext.next).phase : undefined,
+  );
+  const eyebrow = nextClaimStep === "stamp" ? "Alumni profile" : editionEyebrow;
   const runSearch = useServerFn(searchPeople);
   const runClaim = useServerFn(claimProfile);
   const runCorrection = useServerFn(submitRosterCorrection);
@@ -259,7 +266,7 @@ export function ClaimDialog({
 
       setBusy(false);
       setCorrecting(false);
-      setStep("rsvp");
+      setStep(nextClaimStep);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
       setBusy(false);
@@ -656,7 +663,7 @@ export function ClaimDialog({
                             void runConfirmFacts({
                               data: { personId: claimed.id, email },
                             }).catch(() => undefined);
-                          setStep("rsvp");
+                          setStep(nextClaimStep);
                         }}
                       >
                         Looks right

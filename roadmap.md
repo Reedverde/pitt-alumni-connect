@@ -8,3 +8,7 @@
 - [x] Automatic 9am daily bulletin, doors/relative timing, and the one Sept 30 locked-schedule email (2026-09-05). See PROJECT_STATE.md.
 - Site audit correction: Schedule is the source of truth for current logistics, News explains what changed, Discord handles real-time coordination. News stays a first-class destination.
 - [x] Bulletin timing, quiet-save limits and send guards (2026-09-05): the 9am bulletin posts only inside a 45-minute window and never catches up later, missed and failed mornings are recorded and shown to organizers, announced baselines are the exact snapshot printed, a quiet save can only settle the name and venue wording, one-time campaigns cannot be sent by the daily drip or by hand, one mailbox gets one copy, and Discord posts are claimed before they are made. Unit tests cover the rules.
+
+## Current request
+- [x] Update annual timing and 2027 coming-soon copy; preserve past schedules and claim-only off-season participation. Four claim-flow tests and desktop/phone browser checks passed.
+- [ ] Verify and send Kaimana announcement only after Brody-exclusion safety conditions are accepted. Waiting on forwarding-risk decision.

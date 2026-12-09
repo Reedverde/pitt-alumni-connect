@@ -78,7 +78,7 @@ export function V2Story() {
         <div className="mx-auto w-full max-w-[1320px] px-5 pt-16 pb-20 md:pt-24 md:pb-28">
           <div className="grid grid-cols-1 items-end gap-10 md:grid-cols-12">
             <div className="md:col-span-7">
-              <SlashEyebrow>This year</SlashEyebrow>
+              <SlashEyebrow>2026</SlashEyebrow>
               <h2
                 className="mt-5"
                 style={{
@@ -110,8 +110,8 @@ export function V2Story() {
           <div className="mt-14 grid grid-cols-1 items-center gap-10 md:mt-20 md:grid-cols-12 md:gap-12">
             <div className="md:col-span-7">
               <p className="max-w-[620px]" style={lede}>
-                2025 was the first year since 2005 we missed Nationals. Everyone felt it. Then this
-                year, we made it back.
+                2025 was the first year since 2005 we missed Nationals. Everyone felt it. In 2026,
+                we made it back.
               </p>
               <p className="mt-8 max-w-[560px]" style={body}>
                 That's not a coincidence. It's not one class of seniors. It's every alum who ever
@@ -179,12 +179,13 @@ export function V2Story() {
                   textTransform: "uppercase",
                 }}
               >
-                Three days
+                See you in 2027
               </h2>
             </div>
             <div className="md:col-span-4">
               <p className="max-w-[360px]" style={{ ...body, color: "var(--concrete)" }}>
-                Three days in Pittsburgh, built out of the last twenty years of Alumni Weekends.
+                Alumni Weekend 2027 dates are coming soon. We announce the chosen October weekend
+                in spring. Until then, explore past weekends and claim your name on the board.
               </p>
             </div>
           </div>
@@ -229,7 +230,7 @@ export function V2Story() {
                 border: "1px solid transparent",
               }}
             >
-              Full schedule
+              Past schedules
             </Link>
             <Link
               to="/alumni"
@@ -254,7 +255,7 @@ export function V2Story() {
               <SlashEyebrow>Next</SlashEyebrow>
               <p className="mt-4 max-w-[460px]" style={lede}>
                 Everybody who ever played is on the wall below. Find your year, claim your name, and
-                tell us whether you're in.
+                keep your contact information current.
               </p>
             </div>
             <div className="md:col-span-7">

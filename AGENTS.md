@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep post-claim navigation in `src/lib/claim-flow.ts`, driven by the published edition's season phase, so off-season claims never prompt for past RSVPs.
+
+- Public photo policies call `is_admin()` for organizer exceptions; preserve anonymous EXECUTE permission on that boolean helper without broadening photo or storage policies.

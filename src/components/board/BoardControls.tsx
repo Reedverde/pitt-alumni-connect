@@ -52,6 +52,7 @@ function Field({
 }
 
 export type BoardControlsProps = {
+  showAttendance?: boolean;
   search: string;
   onSearch: (v: string) => void;
   onClearSearch: () => void;
@@ -71,6 +72,7 @@ export type BoardControlsProps = {
 };
 
 export function BoardControls({
+  showAttendance = true,
   search,
   onSearch,
   onClearSearch,
@@ -145,10 +147,10 @@ export function BoardControls({
 
         <Field label="Status" value={status ?? ""} onChange={(v) => onStatus(v === "" ? null : v)}>
           <option value="">Everyone</option>
-          <optgroup label="This year">
+          {showAttendance && <optgroup label="This year">
             <option value="going">Coming</option>
             <option value="maybe">Maybe</option>
-          </optgroup>
+          </optgroup>}
           <optgroup label="Profile">
             <option value="claimed">Claimed their name</option>
             <option value="unclaimed">Not claimed yet</option>

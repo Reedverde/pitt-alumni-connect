@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { type HeroRenderArgs } from "@/components/board/BoardExperience";
-import { editionShortDates } from "@/lib/edition-format";
 import firstTwoWeeksSeal from "@/assets/first-two-weeks-seal.png.asset.json";
 import huddle from "@/assets/hero-team-huddle.jpg.asset.json";
 import { RoundedChamferPhoto } from "@/components/v2/RoundedChamferPhoto";
@@ -59,9 +58,7 @@ const NAVY_PLANE_POINTS: Array<[number, number]> = [
  * in original colour: no tint, no duotone, no grade. Gold stays reserved for
  * attending, so the only gold here is the eyebrow slash.
  */
-export function V2Hero({ season, clock, countdownLive }: HeroRenderArgs) {
-  const dates = season.edition ? editionShortDates(season.edition) : null;
-
+export function V2Hero(_args: HeroRenderArgs) {
   return (
     <section style={{ background: "var(--sabah-black)" }} className="relative overflow-hidden">
       {/* Royal plane echoing the photograph's top-left diagonal. */}
@@ -112,13 +109,11 @@ export function V2Hero({ season, clock, countdownLive }: HeroRenderArgs) {
             style={{ fontFamily: '"Space Grotesk", sans-serif', fontSize: 19, color: "var(--concrete)" }}
           >
             Every person who ever played, on one wall.
-            {dates ? ` Alumni Weekend is ${dates.range}, ${dates.year}.` : " Alumni Weekend is the first weekend of October."}
+            {" Each year, we choose one of the first two weekends in October for Alumni Weekend and announce the dates in spring."}
           </p>
-          {countdownLive && (
-            <p className="label-caps mt-3" style={{ color: "var(--sterling)" }}>
-              {clock.value} {clock.label.toLowerCase()}
-            </p>
-          )}
+          <p className="label-caps mt-3" style={{ color: "var(--sterling)" }}>
+            Alumni Weekend 2027 · Dates coming soon
+          </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a

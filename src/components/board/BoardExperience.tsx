@@ -493,16 +493,17 @@ export function BoardExperience({ renderHero, story, renderNav }: BoardExperienc
             FIND YOUR YEAR
           </h2>
           <p className="mt-3 max-w-[560px] text-left" style={{ fontSize: 16, color: "var(--steel-ink)" }}>
-            Every person who ever played. Search your name and claim it. October is a separate question.
+            Every person who ever played. Search your name, claim it, and keep your contact information current.
           </p>
           <p className="mt-2 max-w-[560px] text-left" style={{ fontSize: 14, color: "var(--steel-ink)" }}>
             Everyone sits under their last recorded playing season. Where we have no playing
             history on file, we place them by graduation year instead.
           </p>
-          <BoardKey />
+          <BoardKey showAttendance={goldLive} />
         </header>
 
         <BoardControls
+          showAttendance={goldLive}
           search={searchInput}
           onSearch={setSearchInput}
           onClearSearch={() => {
@@ -835,7 +836,7 @@ function GoldDot() {
 
 /** The legend, folded away behind one line on desktop. On phones the same
  *  color meanings are visible by default so no tap is required. */
-function BoardKey() {
+function BoardKey({ showAttendance }: { showAttendance: boolean }) {
   const [open, setOpen] = useState(false);
   const thisYear = [
     { label: "Coming", dot: "var(--sabah-black)", border: "1px solid transparent", bg: "var(--pitt-gold)", text: "var(--sabah-black)" },
@@ -867,10 +868,10 @@ function BoardKey() {
 
   const fullContent = (
     <>
-      <p className="label-caps" style={{ color: "var(--sterling)" }}>
+      {showAttendance && <><p className="label-caps" style={{ color: "var(--sterling)" }}>
         This year
       </p>
-      {row(thisYear)}
+      {row(thisYear)}</>}
       <p className="label-caps mt-4" style={{ color: "var(--sterling)" }}>
         Profile
       </p>
@@ -883,10 +884,10 @@ function BoardKey() {
 
   const compactContent = (
     <>
-      <p className="label-caps" style={{ color: "var(--sterling)" }}>
+      {showAttendance && <><p className="label-caps" style={{ color: "var(--sterling)" }}>
         This year
       </p>
-      {row(thisYear)}
+      {row(thisYear)}</>}
       <p className="label-caps mt-2" style={{ color: "var(--sterling)" }}>
         Profile
       </p>

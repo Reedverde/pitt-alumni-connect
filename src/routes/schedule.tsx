@@ -47,12 +47,12 @@ export const Route = createFileRoute("/schedule")({
       {
         name: "description",
         content:
-          "Three days in Pittsburgh. Everybody who ever played. The full schedule, plus calendar files for every event.",
+          "Explore past Alumni Weekend schedules. Each year, we choose one of the first two weekends in October and announce dates in spring.",
       },
       { property: "og:title", content: "Alumni Weekend Schedule — Pitt Club Ultimate" },
       {
         property: "og:description",
-        content: "Three days in Pittsburgh. Everybody who ever played. Add any of it to your calendar.",
+        content: "Past Alumni Weekend schedules, with the next October weekend announced in spring.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_ORIGIN}/schedule` },
@@ -464,8 +464,9 @@ function OffSeason({
             THE WEEKEND
           </h1>
           <p className="mt-4 max-w-[560px]" style={{ fontSize: 16, color: "var(--steel-ink)" }}>
-            The next one is expected the first weekend of October, {expected}. Dates go up here as soon
-            as they are set, and this page is where they will always be.
+            Alumni Weekend {expected} dates are coming soon. Each year, we choose one of the first
+            two weekends in October and announce the dates in spring. Past schedules stay here as
+            the record of our weekends together.
           </p>
           <div className="mt-6">
             <LabelRow label="Group shot, past alumni weekend" right="The record so far" />

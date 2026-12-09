@@ -7,7 +7,7 @@ import { V2Story } from "@/components/v2/V2Story";
 
 const TITLE = "Still in the Game | Pitt Ultimate Alumni";
 const DESCRIPTION =
-  "An editorial look at Pitt Club Ultimate alumni: the climb back to Nationals, Alumni Weekend in Pittsburgh, and every name on the board.";
+  "Find your name and claim your Pitt Ultimate alumni profile. Alumni Weekend 2027 dates are coming soon, with the chosen October weekend announced in spring.";
 
 /**
  * Primary homepage. "/v2" stays live as a noindex alias of this page so older
