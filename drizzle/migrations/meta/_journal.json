@@ -50,6 +50,13 @@
       "when": 1796866467087,
       "tag": "0006_kaimana_brody_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796866566004,
+      "tag": "0007_kaimana_brody_photos",
+      "breakpoints": true
     }
   ]
 }

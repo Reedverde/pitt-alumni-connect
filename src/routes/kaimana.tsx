@@ -27,7 +27,7 @@ export const Route = createFileRoute("/kaimana")({
 
 type Status = "playing" | "sideline" | "maybe" | "out";
 type RosterRow = { id: string; display_name: string; status: Status; note: string | null; auth_user_id: string | null; person_id: string | null };
-type Post = { id: string; auth_user_id: string; author_name: string; body: string; created_at: string };
+type Post = { id: string; auth_user_id: string; author_name: string; body: string; created_at: string; photo_path?: string | null };
 
 const STATUS_LABEL: Record<Status, string> = {
   playing: "Playing",
@@ -46,6 +46,8 @@ function KaimanaPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [wishes, setWishes] = useState<Post[]>([]);
   const [wishDraft, setWishDraft] = useState("");
+  const [wishFile, setWishFile] = useState<File | null>(null);
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const [myName, setMyName] = useState("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,7 +75,15 @@ function KaimanaPage() {
     setCoordinator(!!c);
     setRoster((r ?? []) as RosterRow[]);
     setPosts((p ?? []) as Post[]);
-    setWishes((w ?? []) as Post[]);
+    const ws = (w ?? []) as Post[];
+    setWishes(ws);
+    const paths = ws.map((x) => x.photo_path).filter((x): x is string => !!x);
+    if (paths.length) {
+      const { data: signed } = await supabase.storage.from("kaimana-brody").createSignedUrls(paths, 60 * 60 * 6);
+      const map: Record<string, string> = {};
+      for (const it of signed ?? []) if (it.path && it.signedUrl) map[it.path] = it.signedUrl;
+      setPhotoUrls(map);
+    }
     if (!u.user) return setPhase("ok");
     const { data: pid2 } = await supabase.rpc("current_person_id");
     const mine = (r ?? []).find((x) => x.auth_user_id === u.user!.id || (!!pid2 && x.person_id === pid2));
@@ -140,16 +150,26 @@ function KaimanaPage() {
     const body = wishDraft.trim();
     if (!body || !userId) return;
     if (!myName.trim()) return setErr("Add your name first.");
+    if (wishFile && wishFile.size > 10 * 1024 * 1024) return setErr("That photo is over 10 MB.");
     setBusy(true);
-    const { error } = await supabase.from("kaimana_brody_messages").insert({ body: body.slice(0, 4000), author_name: myName.trim().slice(0, 80), auth_user_id: userId });
+    let photo_path: string | null = null;
+    if (wishFile) {
+      const ext = (wishFile.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      photo_path = `${userId}/${crypto.randomUUID()}.${ext}`;
+      const up = await supabase.storage.from("kaimana-brody").upload(photo_path, wishFile, { contentType: wishFile.type });
+      if (up.error) { setBusy(false); return setErr("The photo didn't upload. Try again."); }
+    }
+    const { error } = await supabase.from("kaimana_brody_messages").insert({ body: body.slice(0, 4000), author_name: myName.trim().slice(0, 80), auth_user_id: userId, photo_path });
     setBusy(false);
     if (error) return setErr("Your message for Brody didn't save. Try again.");
     setWishDraft("");
+    setWishFile(null);
     void load();
   };
 
-  const removeWish = async (id: string) => {
+  const removeWish = async (id: string, path?: string | null) => {
     await supabase.from("kaimana_brody_messages").delete().eq("id", id);
+    if (path) await supabase.storage.from("kaimana-brody").remove([path]);
     void load();
   };
 
@@ -273,6 +293,10 @@ function KaimanaPage() {
           ) : (
             <form onSubmit={postWish} className="mt-4">
               <textarea value={wishDraft} onChange={(e) => setWishDraft(e.target.value)} maxLength={4000} rows={3} aria-label="Write a message for Brody" placeholder="Brody, remember when…" className="w-full bg-background p-3 text-foreground" />
+              <label className="mt-2 block text-sm font-bold">
+                Add a photo (optional)
+                <input key={wishFile ? "f" : "e"} type="file" accept="image/*" onChange={(e) => setWishFile(e.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm file:mr-3 file:border-0 file:bg-background file:px-3 file:py-1 file:font-bold file:text-foreground" />
+              </label>
               <button disabled={busy || !wishDraft.trim()} className="mt-2 bg-pitt-gold px-5 py-2 font-bold uppercase text-sabah-black disabled:opacity-50">Leave message for Brody</button>
             </form>
           )}
@@ -284,8 +308,11 @@ function KaimanaPage() {
                   <span>{new Date(p.created_at).toLocaleDateString()}</span>
                 </div>
                 <p className="mt-2 whitespace-pre-wrap">{p.body}</p>
+                {p.photo_path && photoUrls[p.photo_path] && (
+                  <img src={photoUrls[p.photo_path]} alt={`Photo shared by ${p.author_name}`} loading="lazy" className="mt-3 max-h-80 w-full object-contain bg-muted" />
+                )}
                 {(p.auth_user_id === userId || coordinator) && (
-                  <button onClick={() => void removeWish(p.id)} className="mt-2 text-xs text-muted-foreground underline">Delete</button>
+                  <button onClick={() => void removeWish(p.id, p.photo_path)} className="mt-2 text-xs text-muted-foreground underline">Delete</button>
                 )}
               </li>
             ))}

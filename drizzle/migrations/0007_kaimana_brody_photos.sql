@@ -1,0 +1,4 @@
+ALTER TABLE public.kaimana_brody_messages ADD COLUMN photo_path text;
+CREATE POLICY kbp_select ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'kaimana-brody' AND NOT (select public.kaimana_is_brody()));
+CREATE POLICY kbp_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'kaimana-brody' AND (select public.kaimana_can_access()) AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY kbp_delete ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'kaimana-brody' AND (select public.kaimana_can_access()) AND ((storage.foldername(name))[1] = (select auth.uid())::text OR (select public.kaimana_is_coordinator())));

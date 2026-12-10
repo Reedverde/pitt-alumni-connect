@@ -871,6 +871,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          photo_path: string | null
         }
         ComputedFields: never
         Insert: {
@@ -879,6 +880,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          photo_path?: string | null
         }
         Update: {
           auth_user_id?: string
@@ -886,6 +888,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          photo_path?: string | null
         }
         Relationships: []
       }
