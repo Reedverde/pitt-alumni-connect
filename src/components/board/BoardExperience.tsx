@@ -6,6 +6,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { getBoard, type BoardPerson, type BoardPhoto } from "@/lib/board.functions";
 import { buildYearGroups, claimedCount, type YearGroup } from "@/lib/board-grouping";
 import { rankMatches, tokenizeQuery, TIER_FUZZY, type MatchTier } from "@/lib/name-match";
+import { FloatingBoardKey } from "@/components/board/FloatingBoardKey";
 import { NameChip, ChipSessionContext } from "@/components/board/NameChip";
 import { Seal } from "@/components/board/Seal";
 import { SlashEyebrow } from "@/components/board/SlashEyebrow";
@@ -24,7 +25,7 @@ import { ghostButton } from "@/components/schedule/ScheduleSummary";
 import { SidelineLoop } from "@/components/board/SidelineLoop";
 import { countdown, resolveSeason } from "@/lib/edition-format";
 import { BoardControls } from "@/components/board/BoardControls";
-import { attendanceOf, buildEras, profileStatusOf, programLabel } from "@/lib/board-status";
+import { attendanceOf, boardPersonForSeason, buildEras, profileStatusOf, programLabel } from "@/lib/board-status";
 
 
 /** The server already rendered this data. Refetching it the instant the page
@@ -222,10 +223,13 @@ export function BoardExperience({ renderHero, story, renderNav }: BoardExperienc
     () =>
       goldLive
         ? data.people
-        : data.people.map((p) =>
-            p.state === "going" || p.state === "maybe" ? { ...p, state: "claimed" as const } : p,
-          ),
+        : data.people.map((p) => boardPersonForSeason(p, goldLive)),
     [data.people, goldLive],
+  );
+
+  const coaches = useMemo(
+    () => data.coaches.map((p) => boardPersonForSeason(p, goldLive)),
+    [data.coaches, goldLive],
   );
 
   const anchorPeople = useMemo(
@@ -352,7 +356,7 @@ export function BoardExperience({ renderHero, story, renderNav }: BoardExperienc
   // Tiers never interleave; the usual ordering applies inside each tier.
   // People who both played and coached now appear in people AND coaches;
   // dedupe by id so a search never lists the same person twice.
-  const searchPool = [...people, ...data.coaches.filter((c) => !people.some((p) => p.id === c.id))];
+  const searchPool = [...people, ...coaches.filter((c) => !people.some((p) => p.id === c.id))];
   const ranked = searching ? rankMatches(searchQuery, searchPool.filter((p) => !isHidden(p))) : [];
   const flatPeople = !flatMode
     ? []
@@ -499,7 +503,6 @@ export function BoardExperience({ renderHero, story, renderNav }: BoardExperienc
             Everyone sits under their last recorded playing season. Where we have no playing
             history on file, we place them by graduation year instead.
           </p>
-          <BoardKey showAttendance={goldLive} />
         </header>
 
         <BoardControls
@@ -643,8 +646,8 @@ export function BoardExperience({ renderHero, story, renderNav }: BoardExperienc
               />
             ),
           )}
-          {eraFilter === null && data.coaches.length > 0 && (
-            <CoachesRow people={data.coaches} onClaim={openChip} />
+          {eraFilter === null && coaches.length > 0 && (
+            <CoachesRow people={coaches} onClaim={openChip} />
           )}
 
         </div>
@@ -657,6 +660,7 @@ export function BoardExperience({ renderHero, story, renderNav }: BoardExperienc
         <WhyTeaser />
       </main>
       <SiteFooter />
+      <FloatingBoardKey showAttendance={goldLive} onFindName={() => openClaim()} />
 
       {panelPerson && <PersonPanel person={panelPerson} onClose={() => setPanelPerson(null)} />}
 
@@ -833,113 +837,6 @@ function GoldDot() {
     />
   );
 }
-
-/** The legend, folded away behind one line on desktop. On phones the same
- *  color meanings are visible by default so no tap is required. */
-function BoardKey({ showAttendance }: { showAttendance: boolean }) {
-  const [open, setOpen] = useState(false);
-  const thisYear = [
-    { label: "Coming", dot: "var(--sabah-black)", border: "1px solid transparent", bg: "var(--pitt-gold)", text: "var(--sabah-black)" },
-    { label: "Maybe", dot: "var(--pitt-gold)", border: "1px solid var(--pitt-gold)", bg: "transparent", text: "var(--steel-ink)" },
-  ];
-  const profile = [
-    { label: "Claimed their name", dot: "var(--pitt-royal)", border: "1px solid var(--pitt-royal)", bg: "transparent", text: "var(--pitt-royal)" },
-    { label: "Not claimed yet", dot: "var(--chalk)", border: "1px solid var(--chalk)", bg: "transparent", text: "var(--steel-ink)" },
-    { label: "In memoriam", dot: "var(--pure-white)", border: "1px solid transparent", bg: "var(--sabah-black)", text: "var(--pure-white)" },
-  ];
-  const row = (items: typeof thisYear) => (
-    <div className="mt-1.5 flex flex-wrap gap-2">
-      {items.map((item) => (
-        <span
-          key={item.label}
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1"
-          style={{ background: item.bg, border: item.border, color: item.text, fontSize: 12, fontWeight: 500 }}
-        >
-          <span
-            aria-hidden="true"
-            className="inline-block rounded-full"
-            style={{ width: 6, height: 6, background: item.dot }}
-          />
-          <span className="label-caps" style={{ fontSize: 10 }}>{item.label}</span>
-        </span>
-      ))}
-    </div>
-  );
-
-  const fullContent = (
-    <>
-      {showAttendance && <><p className="label-caps" style={{ color: "var(--sterling)" }}>
-        This year
-      </p>
-      {row(thisYear)}</>}
-      <p className="label-caps mt-4" style={{ color: "var(--sterling)" }}>
-        Profile
-      </p>
-      {row(profile)}
-      <p className="mt-3" style={{ fontSize: 13, color: "var(--steel-ink)" }}>
-        In memoriam is a permanent, respectful category. It is never an answer about the weekend.
-      </p>
-    </>
-  );
-
-  const compactContent = (
-    <>
-      {showAttendance && <><p className="label-caps" style={{ color: "var(--sterling)" }}>
-        This year
-      </p>
-      {row(thisYear)}</>}
-      <p className="label-caps mt-2" style={{ color: "var(--sterling)" }}>
-        Profile
-      </p>
-      {row(profile)}
-    </>
-  );
-
-  return (
-    <>
-      <div className="mt-3 max-w-[560px] md:hidden">
-        {compactContent}
-      </div>
-
-      <div className="mt-5 hidden max-w-[560px] md:block">
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className="label-caps flex cursor-pointer items-center gap-2"
-          style={{ color: "var(--pitt-royal)", minHeight: 36 }}
-        >
-          <span>What the colors mean</span>
-          <svg
-            aria-hidden="true"
-            width="12"
-            height="12"
-            viewBox="0 0 12 12"
-            fill="none"
-            style={{
-              transform: open ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 150ms ease",
-            }}
-          >
-            <path
-              d="M1 4L6 9L11 4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-        {open && (
-          <div className="mt-2 pb-1">
-            {fullContent}
-          </div>
-        )}
-      </div>
-    </>
-  );
-}
-
 
 /** Coach-only people have no year to place them on, so they pin above the board. */
 function CoachesRow({

@@ -12,3 +12,6 @@
 - Keep post-claim navigation in `src/lib/claim-flow.ts`, driven by the published edition's season phase, so off-season claims never prompt for past RSVPs.
 
 - Public photo policies call `is_admin()` for organizer exceptions; preserve anonymous EXECUTE permission on that boolean helper without broadening photo or storage policies.
+
+- Board profile colors use `boardPersonForSeason` for both players and coaches so historical attendance never appears as current.
+- Keep the floating board key in `FloatingBoardKey.tsx`, visible only alongside the board, with reopenable dismissal and no exposed contact addresses.

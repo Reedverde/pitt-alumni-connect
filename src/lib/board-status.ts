@@ -83,3 +83,10 @@ export function buildEras(years: number[]): Era[] {
     .filter((band) => years.some((y) => y >= band.from && y <= band.to))
     .reverse();
 }
+
+/** Historical RSVP colors never appear on an off-season board, including coaches. */
+export function boardPersonForSeason(person: BoardPerson, attendanceLive: boolean): BoardPerson {
+  return !attendanceLive && (person.state === "going" || person.state === "maybe")
+    ? { ...person, state: "claimed" }
+    : person;
+}
