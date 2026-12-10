@@ -862,9 +862,7 @@ function CoachesRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap content-start items-start gap-2">
-          {sorted.map((person) => (
-            <NameChip key={person.id} person={person} dimmed={false} onClick={onClaim} />
-          ))}
+          <ChipWall people={sorted} isDimmed={() => false} onClaim={onClaim} />
         </div>
       </div>
     </section>
@@ -916,9 +914,7 @@ function AnchorRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap content-start items-start gap-2">
-          {sorted.filter((p) => !isHidden(p)).map((person) => (
-            <NameChip key={person.id} person={person} dimmed={isDimmed(person)} onClick={onClaim} />
-          ))}
+          <ChipWall people={sorted.filter((p) => !isHidden(p))} isDimmed={isDimmed} onClaim={onClaim} />
         </div>
         {matchCount(sorted) === 0 && (
           <EmptyPrompt
@@ -927,6 +923,40 @@ function AnchorRow({
         )}
       </div>
     </section>
+  );
+}
+
+/** Names with no contact info get their own labeled group at the end of a section. */
+function ChipWall({
+  people,
+  isDimmed,
+  onClaim,
+}: {
+  people: BoardPerson[];
+  isDimmed: (p: BoardPerson) => boolean;
+  onClaim: (person: BoardPerson) => void;
+}) {
+  const noContact = (p: BoardPerson) => p.state === "unclaimed" && p.has_contact === false;
+  const main = people.filter((p) => !noContact(p));
+  const missing = people.filter(noContact);
+  return (
+    <>
+      {main.map((person) => (
+        <NameChip key={person.id} person={person} dimmed={isDimmed(person)} onClick={onClaim} />
+      ))}
+      {missing.length > 0 && (
+        <div className="mt-2 w-full pt-3" style={{ borderTop: "1px dashed var(--chalk)" }}>
+          <div className="label-caps mb-2" style={{ color: "var(--steel-ink)", fontSize: 11 }}>
+            No contact info on file · {missing.length}
+          </div>
+          <div className="flex flex-wrap content-start items-start gap-2">
+            {missing.map((person) => (
+              <NameChip key={person.id} person={person} dimmed={isDimmed(person)} onClick={onClaim} />
+            ))}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -1009,9 +1039,7 @@ function YearRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap content-start items-start gap-2">
-          {group.people.filter((p) => !isHidden(p)).map((person) => (
-            <NameChip key={person.id} person={person} dimmed={isDimmed(person)} onClick={onClaim} />
-          ))}
+          <ChipWall people={group.people.filter((p) => !isHidden(p))} isDimmed={isDimmed} onClaim={onClaim} />
         </div>
         {matchCount(group.people) === 0 && (
           <EmptyPrompt copy={emptyCopy(group.label, activeStatuses)} />
