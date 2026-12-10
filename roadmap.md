@@ -11,6 +11,6 @@
 
 ## Current request
 - [x] Update annual timing and 2027 coming-soon copy; preserve past schedules and claim-only off-season participation. Four claim-flow tests and desktop/phone browser checks passed.
-- [ ] Verify and send Kaimana announcement only after Brody-exclusion safety conditions are accepted. Waiting on forwarding-risk decision.
+- [x] Send the explicitly approved Kaimana announcement once through Resend. All 394 individual invitations accepted; exact recipients and sender checked against receipts; Brody and Mike mailbox excluded.
 
 - [x] Add floating dismissible board key with accurate profile/contact states and community-help instructions. Desktop and phone interactions passed; off-season players/coaches share color rules, with seven tests passing.
