@@ -44,6 +44,8 @@ function KaimanaPage() {
   const [coordinator, setCoordinator] = useState(false);
   const [roster, setRoster] = useState<RosterRow[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [wishes, setWishes] = useState<Post[]>([]);
+  const [wishDraft, setWishDraft] = useState("");
   const [myName, setMyName] = useState("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,14 +64,16 @@ function KaimanaPage() {
       setCanAct(!!ok);
       setPersonId((pid as string | null) ?? null);
     }
-    const [{ data: c }, { data: r }, { data: p }] = await Promise.all([
+    const [{ data: c }, { data: r }, { data: p }, { data: w }] = await Promise.all([
       u.user ? supabase.rpc("kaimana_is_coordinator") : Promise.resolve({ data: false }),
       supabase.from("kaimana_roster").select("id,display_name,status,note,auth_user_id,person_id").order("display_name"),
       supabase.from("kaimana_posts").select("*").order("created_at", { ascending: false }).limit(200),
+      supabase.from("kaimana_brody_messages").select("*").order("created_at", { ascending: false }).limit(500),
     ]);
     setCoordinator(!!c);
     setRoster((r ?? []) as RosterRow[]);
     setPosts((p ?? []) as Post[]);
+    setWishes((w ?? []) as Post[]);
     if (!u.user) return setPhase("ok");
     const { data: pid2 } = await supabase.rpc("current_person_id");
     const mine = (r ?? []).find((x) => x.auth_user_id === u.user!.id || (!!pid2 && x.person_id === pid2));
@@ -131,6 +135,24 @@ function KaimanaPage() {
     void load();
   };
 
+  const postWish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const body = wishDraft.trim();
+    if (!body || !userId) return;
+    if (!myName.trim()) return setErr("Add your name first.");
+    setBusy(true);
+    const { error } = await supabase.from("kaimana_brody_messages").insert({ body: body.slice(0, 4000), author_name: myName.trim().slice(0, 80), auth_user_id: userId });
+    setBusy(false);
+    if (error) return setErr("Your message for Brody didn't save. Try again.");
+    setWishDraft("");
+    void load();
+  };
+
+  const removeWish = async (id: string) => {
+    await supabase.from("kaimana_brody_messages").delete().eq("id", id);
+    void load();
+  };
+
   const remove = async (id: string) => {
     await supabase.from("kaimana_posts").delete().eq("id", id);
     void load();
@@ -157,6 +179,7 @@ function KaimanaPage() {
           <p className="mt-4 text-lg text-foreground">
             Thirty years of Pitt Ultimate and Brody's 50th. Oahu, Hawaii · Presidents' Day weekend, Friday night Feb 12 to Monday Feb 15, 2027.
           </p>
+          <a href="#for-brody" className="mt-5 inline-block bg-primary px-5 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground">Leave a message for Brody</a>
         </div>
       </header>
       <div className="mt-10 grid items-start gap-8 md:grid-cols-2">
@@ -171,6 +194,8 @@ function KaimanaPage() {
       </div>
         <img src={brodyPhoto.url} alt="Brody Brotman in his early Pitt days, wearing a bandana and smiling over his shoulder" className="order-first mx-auto w-full max-w-[280px] object-cover md:order-none" style={{ clipPath: "polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px))" }} />
       </div>
+
+      <p className="mt-10 max-w-3xl border-l-4 border-primary pl-4 text-lg text-foreground">Can't make it to Hawaii? You can still be part of it. Leave Brody a favorite memory, a story, or a 50th birthday wish on the <a href="#for-brody" className="font-bold text-primary underline">Messages for Brody</a> wall below.</p>
 
       <section className="mt-12 max-w-3xl">
         <h2 className="text-xl font-black uppercase tracking-tight text-foreground">The tournament</h2>
@@ -239,30 +264,60 @@ function KaimanaPage() {
         </div>
       </section>
 
-      <section className="mt-12">
-        <h2 className="text-xl font-black uppercase tracking-tight text-foreground">Message board</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Flights, houses, gear, the surprise plan.</p>
-        {!userId || !canAct ? (<button onClick={signIn} className="mt-4 border border-border px-5 py-2 font-bold uppercase text-foreground">Sign in to post</button>) : (
-        <form onSubmit={post} className="mt-4 max-w-2xl">
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={4000} rows={3} aria-label="Write a message" className="w-full border border-input bg-background p-3 text-foreground" />
-          <button disabled={busy || !draft.trim()} className="mt-2 bg-primary px-5 py-2 font-bold uppercase text-primary-foreground disabled:opacity-50">Post</button>
-        </form>)}
-        <ul className="mt-6 max-w-2xl space-y-4">
-          {posts.map((p) => (
-            <li key={p.id} className="border-l-4 border-primary bg-card p-4">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span className="font-bold text-foreground">{p.author_name}</span>
-                <span>{new Date(p.created_at).toLocaleString()}</span>
-              </div>
-              <p className="mt-2 whitespace-pre-wrap text-foreground">{p.body}</p>
-              {(p.auth_user_id === userId || coordinator) && (
-                <button onClick={() => void remove(p.id)} className="mt-2 text-xs underline text-muted-foreground">Delete</button>
-              )}
-            </li>
-          ))}
-          {posts.length === 0 && <li className="text-muted-foreground">No messages yet. Start it off.</li>}
-        </ul>
-      </section>
+      <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
+        <section id="for-brody" className="scroll-mt-24 bg-primary p-5 text-primary-foreground md:p-6" style={{ clipPath: "polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px))" }}>
+          <h2 className="text-2xl font-black uppercase tracking-tight">Messages for Brody</h2>
+          <p className="mt-2 text-sm opacity-90">A favorite memory, an early Sabah story, or a 50th birthday wish. Everything here is just for Brody, and Brody can't see this page. Trip planning goes on the Logistics board.</p>
+          {!userId || !canAct ? (
+            <button onClick={signIn} className="mt-4 bg-background px-5 py-2 font-bold uppercase text-foreground">Sign in to leave a message</button>
+          ) : (
+            <form onSubmit={postWish} className="mt-4">
+              <textarea value={wishDraft} onChange={(e) => setWishDraft(e.target.value)} maxLength={4000} rows={3} aria-label="Write a message for Brody" placeholder="Brody, remember when…" className="w-full bg-background p-3 text-foreground" />
+              <button disabled={busy || !wishDraft.trim()} className="mt-2 bg-pitt-gold px-5 py-2 font-bold uppercase text-sabah-black disabled:opacity-50">Leave message for Brody</button>
+            </form>
+          )}
+          <ul className="mt-5 max-h-[640px] space-y-3 overflow-y-auto pr-1">
+            {wishes.map((p) => (
+              <li key={p.id} className="bg-background p-4 text-foreground">
+                <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+                  <span className="font-bold text-foreground">{p.author_name}</span>
+                  <span>{new Date(p.created_at).toLocaleDateString()}</span>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap">{p.body}</p>
+                {(p.auth_user_id === userId || coordinator) && (
+                  <button onClick={() => void removeWish(p.id)} className="mt-2 text-xs text-muted-foreground underline">Delete</button>
+                )}
+              </li>
+            ))}
+            {wishes.length === 0 && <li className="bg-background p-4 text-muted-foreground">No messages yet. Be the first.</li>}
+          </ul>
+        </section>
+
+        <section className="border border-border bg-card p-5 md:p-6">
+          <h2 className="text-2xl font-black uppercase tracking-tight text-foreground">Logistics board</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Flights, houses, gear, rides and the surprise plan. Messages for Brody go on his wall.</p>
+          {!userId || !canAct ? (<button onClick={signIn} className="mt-4 border border-border px-5 py-2 font-bold uppercase text-foreground">Sign in to post</button>) : (
+          <form onSubmit={post} className="mt-4">
+            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={4000} rows={3} aria-label="Write a logistics message" className="w-full border border-input bg-background p-3 text-foreground" />
+            <button disabled={busy || !draft.trim()} className="mt-2 bg-primary px-5 py-2 font-bold uppercase text-primary-foreground disabled:opacity-50">Post</button>
+          </form>)}
+          <ul className="mt-5 max-h-[640px] space-y-3 overflow-y-auto pr-1">
+            {posts.map((p) => (
+              <li key={p.id} className="border-l-4 border-primary bg-background p-4">
+                <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+                  <span className="font-bold text-foreground">{p.author_name}</span>
+                  <span>{new Date(p.created_at).toLocaleString()}</span>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-foreground">{p.body}</p>
+                {(p.auth_user_id === userId || coordinator) && (
+                  <button onClick={() => void remove(p.id)} className="mt-2 text-xs underline text-muted-foreground">Delete</button>
+                )}
+              </li>
+            ))}
+            {posts.length === 0 && <li className="text-muted-foreground">No messages yet. Start it off.</li>}
+          </ul>
+        </section>
+      </div>
     </PageShell>
   );
 }

@@ -43,6 +43,13 @@
       "when": 1796865984281,
       "tag": "0005_events_public_read_published_only",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796866467087,
+      "tag": "0006_kaimana_brody_messages",
+      "breakpoints": true
     }
   ]
 }

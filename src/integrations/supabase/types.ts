@@ -864,6 +864,31 @@ export type Database = {
         }
         Relationships: []
       }
+      kaimana_brody_messages: {
+        Row: {
+          auth_user_id: string
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_user_id: string
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          auth_user_id?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       kaimana_posts: {
         Row: {
           auth_user_id: string
