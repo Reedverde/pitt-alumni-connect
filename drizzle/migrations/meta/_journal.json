@@ -36,6 +36,13 @@
       "when": 1796858492643,
       "tag": "0004_allow_public_photo_policy_admin_check",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796865984281,
+      "tag": "0005_events_public_read_published_only",
+      "breakpoints": true
     }
   ]
 }
